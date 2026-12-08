@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Learn, encode, and decode Morse code with tapping, sound, and visual signals.">
+  <title>Morse Code Studio</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Morse Code Studio home"><span class="brand-mark">·−</span><span>Morse Code <b>Studio</b></span></a>
+    <span class="top-note">LEARN · SEND · DECODE</span>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">YOUR MORSE CODE WORKSPACE</p>
+        <h1>Make every dot<br>and dash <em>count.</em></h1>
+        <p class="hero-copy">Practice Morse code, send a signal, or challenge yourself to decode one.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true"><span>·</span><span>−</span><span>·</span><i></i><i></i><i></i></div>
+    </section>
+
+    <nav class="tabs" aria-label="Main sections">
+      <button class="tab active" data-page="encode">↗ <span>Encode</span></button>
+      <button class="tab" data-page="decode">⌁ <span>Decode</span></button>
+      <button class="tab" data-page="reference">▦ <span>Reference</span></button>
+    </nav>
+
+    <section id="encode" class="page active">
+      <div class="section-heading"><div><p class="eyebrow">01 / SEND A MESSAGE</p><h2>Encoder</h2></div><span class="pill">TEXT → MORSE</span></div>
+      <div class="panel">
+        <label for="plainText">Your message</label>
+        <textarea id="plainText" rows="3" placeholder="Type something to encode…">HELLO WORLD</textarea>
+        <div class="button-row"><button class="btn primary" id="encodeBtn">Encode message</button><button class="btn quiet" id="clearEncode">Clear</button></div>
+        <div class="result-block"><div class="result-label"><span>MORSE OUTPUT</span><button class="text-btn" id="copyMorse">Copy</button></div><div id="morseOutput" class="morse-output" aria-live="polite">···· · ·−·· ·−·· −−− / ·−− −−− ·−· ·−·· −··</div><div class="button-row compact"><button class="btn dark" id="playEncoded">▶ Play beeps</button><button class="btn dark" id="flashEncoded">✦ Flash signal</button></div></div>
+      </div>
+      <div class="panel practice-panel">
+        <div class="panel-title"><div><p class="eyebrow">TAP TO COMPOSE</p><h3>Build your own signal</h3></div><span class="hint">Short = dot · Long = dash</span></div>
+        <div class="tap-pad" id="tapPad" role="button" tabindex="0" aria-label="Tap or press and hold to enter Morse code"><span class="tap-symbol">·</span><b>Tap for dot</b><small>Press and hold for dash</small></div>
+        <div class="live-code" id="tapCode">Your dots and dashes will appear here</div>
+        <div class="button-row"><button class="btn primary" id="finishLetter">Finish letter</button><button class="btn quiet" id="finishWord">Space</button><button class="btn quiet" id="undoTap">Undo</button><button class="btn quiet" id="resetTap">Reset</button></div>
+        <p class="decoded-live" id="tapDecoded">Decoded text: —</p>
+      </div>
+    </section>
+
+    <section id="decode" class="page">
+      <div class="section-heading"><div><p class="eyebrow">02 / TEST YOUR SKILLS</p><h2>Decoder challenge</h2></div><span class="pill">MORSE → TEXT</span></div>
+      <div class="panel">
+        <div class="control-line"><label for="challengeMode">Challenge source</label><select id="challengeMode"><option value="random">Random message</option><option value="custom">My own message</option></select></div>
+        <div id="customChallengeWrap" class="hidden"><label for="customChallenge">Challenge message</label><input id="customChallenge" type="text" placeholder="Enter a word or short sentence"></div>
+        <div class="button-row"><button class="btn primary" id="newChallenge">Generate challenge</button><button class="btn quiet" id="showHint">Show hint</button></div>
+        <div class="challenge-card"><div class="result-label"><span>INCOMING SIGNAL</span><span class="live-dot">● READY</span></div><div class="challenge-morse" id="challengeMorse">··· −−− ···</div><div class="button-row compact"><button class="btn dark" id="playChallenge">▶ Play beeps</button><button class="btn dark" id="flashChallenge">✦ Flash signal</button></div><p class="hint hidden" id="challengeHint"></p></div>
+        <label for="answerInput">Your decoded answer</label><input id="answerInput" type="text" placeholder="What does the signal say?">
+        <div class="button-row"><button class="btn primary" id="checkAnswer">Check answer</button><button class="btn quiet" id="revealAnswer">Reveal</button></div>
+        <div id="answerFeedback" class="feedback" aria-live="polite">Decode the signal and enter your answer above.</div>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><div><p class="eyebrow">PRACTICE INPUT</p><h3>Tap the received code</h3></div><span class="hint">Short / long press</span></div>
+        <div class="tap-pad small-pad" id="decodePad" role="button" tabindex="0" aria-label="Tap or hold to enter received Morse code"><span class="tap-symbol">·</span><b>Tap for dot</b><small>Press and hold for dash</small></div>
+        <div class="live-code" id="decodeTapCode">—</div>
+        <div class="button-row"><button class="btn quiet" id="decodeFinishLetter">Finish letter</button><button class="btn quiet" id="decodeUndo">Undo</button><button class="btn quiet" id="decodeReset">Reset</button></div>
+        <p class="decoded-live" id="decodeTapText">Decoded text: —</p>
+      </div>
+    </section>
+
+    <section id="reference" class="page">
+      <div class="section-heading"><div><p class="eyebrow">03 / LOOK IT UP</p><h2>Morse reference</h2></div><span class="pill">QUICK GUIDE</span></div>
+      <div class="panel">
+        <div class="search-wrap"><input id="referenceSearch" type="search" placeholder="Search letter, number, or symbol…"></div>
+        <div id="referenceGrid" class="reference-grid"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><div><p class="eyebrow">YOUR PERSONAL LIBRARY</p><h3>Custom signals & words</h3></div></div>
+        <p class="hint">Save names, abbreviations, or special signals. They stay in this browser on this device.</p>
+        <div class="custom-form"><input id="customWord" placeholder="Word or signal"><button class="btn primary" id="addCustom">Add</button></div>
+        <div id="customList" class="custom-list"></div>
+        <div class="button-row"><button class="btn quiet" id="exportData">↓ Back up JSON</button><label class="btn quiet file-label">↑ Restore JSON<input id="importData" type="file" accept="application/json"></label><button class="btn danger" id="clearCustom">Clear all</button></div>
+        <p class="hint tiny">Backup files contain only your custom library. Clearing browser data may remove locally saved items, so keep a backup.</p>
+      </div>
+      <div class="panel">
+        <p class="eyebrow">SIGNAL BASICS</p><h3>Timing guide</h3>
+        <div class="timing-list"><div><b>Dot ·</b><span>1 time unit</span></div><div><b>Dash −</b><span>3 time units</span></div><div><b>Inside a letter</b><span>1 unit of silence</span></div><div><b>Between letters</b><span>3 units of silence</span></div><div><b>Between words</b><span>7 units of silence</span></div></div>
+        <p class="hint tiny">Audio and screen flashes are practice aids. Actual timing and visibility may vary by device.</p>
+      </div>
+    </section>
+
+    <footer><span>Built for curious minds.</span><span>73 · Best regards</span></footer>
+  </main>
+  <div id="flashOverlay" aria-hidden="true"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
