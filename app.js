@@ -1,58 +1,53 @@
-const MORSE={A:".-",B:"-...",C:"-.-.",D:"-..",E:".",F:"..-.",G:"--.",H:"....",I:"..",J:".---",K:"-.-",L:".-..",M:"--",N:"-.",O:"---",P:".--.",Q:"--.-",R:".-.",S:"...",T:"-",U:"..-",V:"...-",W:".--",X:"-..-",Y:"-.--",Z:"--..",0:"-----",1:".----",2:"..---",3:"...--",4:"....-",5:".....",6:"-....",7:"--...",8:"---..",9:"----.",".":".-.-.-",",":"--..--","?":"..--..","'":".----.","!":"-.-.--","/":"-..-.","(":"-.--.",")":"-.--.-","&":".-...",":":"---...",";":"-.-.-.","=":"-...-","+":".-.-.","-":"-....-","_":"..--.-",'"':".-..-.","$":"...-..-","@":".--.-."};
-const REVERSE=Object.fromEntries(Object.entries(MORSE).map(([k,v])=>[v,k]));
-const SIGNALS={SOS:"... --- ...",CQ:"-.-. --.-",AR:".-.-.",SK:"...-.-",KN:"-.--."};
-const BUILT_IN_MESSAGES=["HELLO","MORSE","SIGNAL","LEARN","WORLD","RADIO","SOS","GOOD JOB","NICE WORK","STAY CURIOUS","PRACTICE"];
-const $=id=>document.getElementById(id);
-let challengeAnswer="SOS",encodeAnswer="HELLO",tapLetters=[],tapCurrent="",decodeLetters=[],decodeCurrent="",audioContext;
-function encode(s){return [...s.toUpperCase()].map(c=>c===" "?"/":MORSE[c]||"").filter(Boolean).join(" ")}
-function decode(s){return s.trim().split(/\s*\/\s*|\s{3,}/).map(w=>w.trim().split(/\s+/).filter(Boolean).map(c=>REVERSE[c]||"�").join("")).join(" ").trim()}
-function normalize(s){return s.trim().toUpperCase().replace(/\s+/g," ")}
-function toast(s){const e=$("toast");e.textContent=s;e.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>e.classList.remove("show"),2200)}
-function copyText(s){if(navigator.clipboard?.writeText)navigator.clipboard.writeText(s).then(()=>toast("Copied to clipboard")).catch(()=>toast("Copy unavailable"));else toast("Clipboard unavailable")}
-function safe(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab,.page").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.page).classList.add("active")});
-function beep(ms){try{audioContext??=new(window.AudioContext||window.webkitAudioContext)();audioContext.resume();const o=audioContext.createOscillator(),g=audioContext.createGain();o.frequency.value=650;g.gain.setValueAtTime(.001,audioContext.currentTime);g.gain.exponentialRampToValueAtTime(.14,audioContext.currentTime+.01);g.gain.setValueAtTime(.14,audioContext.currentTime+ms/1000);g.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+ms/1000+.02);o.connect(g);g.connect(audioContext.destination);o.start();o.stop(audioContext.currentTime+ms/1000+.03)}catch{toast("Audio unavailable")}}
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
-async function playCode(code){for(const c of code){if(c==="."){beep(90);await wait(190)}else if(c==="-"){beep(270);await wait(370)}else await wait(c==="/" ? 650:180)}}
-async function flashCode(code){const el=$("flashOverlay");for(const c of code){if(c==="."||c==="-"){el.style.transition="none";el.style.opacity="1";await wait(c==="."?130:390);el.style.opacity="0";await wait(160)}else await wait(c==="/" ? 650:180)}}
-function getCustom(){try{return JSON.parse(localStorage.getItem("morse-code-studio-custom-v1")||"[]")}catch{return []}}
-function randomMessage(){const custom=getCustom().map(x=>normalize(x.word)).filter(x=>encode(x));const all=[...new Set([...BUILT_IN_MESSAGES,...custom])];return all[Math.floor(Math.random()*all.length)]||"HELLO"}
-function setEncodeMessage(message){encodeAnswer=normalize(message);$("encodePrompt").textContent=encodeAnswer;resetEncodeInput();$("encodeFeedback").className="feedback";$("encodeFeedback").textContent="Compose your answer, then check it—or reveal the Morse code."; $("encodeReveal").classList.add("hidden")}
-function resetEncodeInput(){tapLetters=[];tapCurrent="";renderTap()}
-$("encodeMode").onchange=()=> $("encodeCustomWrap").classList.toggle("hidden",$("encodeMode").value!=="custom");
-$("newEncode").onclick=()=>{if($("encodeMode").value==="custom"){const v=normalize($("encodeCustom").value);if(!v||!encode(v)){toast("Enter a message using supported Morse characters");return}setEncodeMessage(v)}else setEncodeMessage(randomMessage())};
-$("checkEncode").onclick=()=>{const typed=[...tapLetters,tapCurrent].filter(Boolean).join(" ");const expected=encode(encodeAnswer);const f=$("encodeFeedback");const ok=typed.trim().replace(/\s*\/\s*/g," / ").replace(/\s+/g," ")===expected.replace(/\s+/g," ");f.className="feedback "+(ok?"good":"bad");f.textContent=ok?"✓ Correct! Your Morse code matches the message.":"Not quite yet. Check your dots, dashes, letter breaks, and word spaces."};
-$("revealEncode").onclick=()=>{$("morseOutput").textContent=encode(encodeAnswer);$("encodeReveal").classList.remove("hidden");$("encodeFeedback").className="feedback";$("encodeFeedback").textContent="Here is the correct Morse code for your message."};
-$("copyMorse").onclick=()=>copyText(encode(encodeAnswer));
-$("playEncoded").onclick=()=>playCode(encode(encodeAnswer));
-$("flashEncoded").onclick=()=>flashCode(encode(encodeAnswer));
-function bindPad(id,fn){const p=$(id);let started=false,long=false,timer;function down(e){e.preventDefault();if(started)return;started=true;long=false;p.classList.add("pressed");timer=setTimeout(()=>{if(started){long=true;fn("-")}},260)}function up(){if(!started)return;clearTimeout(timer);p.classList.remove("pressed");if(!long)fn(".");started=false}p.addEventListener("pointerdown",down);p.addEventListener("pointerup",up);p.addEventListener("pointerleave",up);p.addEventListener("pointercancel",up);p.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&!e.repeat){e.preventDefault();fn(".")}})}
-function renderTap(){$("tapCode").textContent=[...tapLetters,tapCurrent].filter(Boolean).join(" / ")||"—";$("tapDecoded").textContent="Your decoded input: "+[...tapLetters,tapCurrent].filter(Boolean).map(x=>REVERSE[x]||"�").join("")||"—"}
-bindPad("tapPad",s=>{tapCurrent+=s;renderTap()});
-$("finishLetter").onclick=()=>{if(tapCurrent)tapLetters.push(tapCurrent);tapCurrent="";renderTap()};
-$("finishWord").onclick=()=>{if(tapCurrent)tapLetters.push(tapCurrent);tapCurrent="";if(tapLetters.at(-1)!=="/")tapLetters.push("/");renderTap()};
-$("undoTap").onclick=()=>{if(tapCurrent)tapCurrent=tapCurrent.slice(0,-1);else tapLetters.pop();renderTap()};
-$("resetTap").onclick=resetEncodeInput;
-function newChallenge(){challengeAnswer=randomMessage();$("challengeMorse").textContent=encode(challengeAnswer);$("answerInput").value="";$("answerFeedback").className="feedback";$("answerFeedback").textContent="Decode the signal and enter your answer above.";$("challengeHint").classList.add("hidden");decodeLetters=[];decodeCurrent="";renderDecodeTap()}
-$("newChallenge").onclick=newChallenge;
-$("showHint").onclick=()=>{$("challengeHint").textContent="First letter: "+challengeAnswer[0]+" · "+challengeAnswer.length+" characters";$("challengeHint").classList.remove("hidden")};
-$("playChallenge").onclick=()=>playCode(encode(challengeAnswer));
-$("flashChallenge").onclick=()=>flashCode(encode(challengeAnswer));
-$("checkAnswer").onclick=()=>{const ok=normalize($("answerInput").value)===challengeAnswer;const f=$("answerFeedback");f.className="feedback "+(ok?"good":"bad");f.textContent=ok?"✓ Correct! Nicely decoded.":"Not quite—check the letters and spacing, then try again."};
-$("revealAnswer").onclick=()=>{$("answerInput").value=challengeAnswer;$("answerFeedback").className="feedback";$("answerFeedback").textContent="Answer revealed: "+challengeAnswer};
-function renderDecodeTap(){$("decodeTapCode").textContent=[...decodeLetters,decodeCurrent].filter(Boolean).join(" ")||"—";$("decodeTapText").textContent="Decoded text: "+decode([...decodeLetters,decodeCurrent].filter(Boolean).join(" "))||"—"}
-bindPad("decodePad",s=>{decodeCurrent+=s;renderDecodeTap()});
-$("decodeFinishLetter").onclick=()=>{if(decodeCurrent)decodeLetters.push(decodeCurrent);decodeCurrent="";renderDecodeTap()};
-$("decodeUndo").onclick=()=>{if(decodeCurrent)decodeCurrent=decodeCurrent.slice(0,-1);else decodeLetters.pop();renderDecodeTap()};
-$("decodeReset").onclick=()=>{decodeLetters=[];decodeCurrent="";renderDecodeTap()};
-const REFERENCE=[...Object.entries(MORSE).map(([key,code])=>({key,code,type:/^[A-Z]$/.test(key)?"Letter":/^\d$/.test(key)?"Number":"Symbol"})),...Object.entries(SIGNALS).map(([key,code])=>({key,code,type:"Signal"}))];
-function renderReference(){const q=$("referenceSearch").value.toLowerCase();$("referenceGrid").innerHTML=REFERENCE.filter(x=>(x.key+" "+x.code+" "+x.type).toLowerCase().includes(q)).map(x=>'<div class="code-card"><strong>'+safe(x.key)+'</strong><span>'+x.code+'</span><small>'+x.type+'</small></div>').join("")||'<p class="hint">No matching code found.</p>'}
-$("referenceSearch").oninput=renderReference;
-function saveCustom(items){localStorage.setItem("morse-code-studio-custom-v1",JSON.stringify(items));renderCustom()}
-function renderCustom(){$("customList").innerHTML=getCustom().map((x,i)=>'<div class="custom-item"><div><strong>'+safe(x.word)+'</strong><code>'+x.code+'</code></div><div><button data-copy="'+i+'">Copy</button> <button data-edit="'+i+'">Edit</button> <button data-delete="'+i+'">×</button></div></div>').join("")||'<p class="hint">No custom signals saved yet.</p>'}
-$("addCustom").onclick=()=>{const word=normalize($("customWord").value),code=encode(word);if(!word||!code){toast("Enter a supported word or signal");return}saveCustom([...getCustom(),{word,code}]);$("customWord").value="";toast("Saved on this device")};
-$("customList").onclick=e=>{const b=e.target.closest("button");if(!b)return;const items=getCustom(),i=Number(b.dataset.copy??b.dataset.edit??b.dataset.delete);if(b.dataset.copy!==undefined)copyText(items[i].code);if(b.dataset.edit!==undefined){const word=prompt("Edit custom word:",items[i].word);if(word&&encode(word)){items[i]={word:normalize(word),code:encode(word)};saveCustom(items)}}if(b.dataset.delete!==undefined){items.splice(i,1);saveCustom(items)}};
-$("clearCustom").onclick=()=>{if(confirm("Clear all custom signals saved on this device?")){saveCustom([]);toast("Custom library cleared")}};
-$("exportData").onclick=()=>{const blob=new Blob([JSON.stringify({format:"morse-code-studio-backup",version:1,items:getCustom()},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="morse-code-backup.json";a.click();URL.revokeObjectURL(url)};
-$("importData").onchange=async e=>{try{const data=JSON.parse(await e.target.files[0].text());if(!Array.isArray(data.items))throw Error();const valid=data.items.filter(x=>x&&typeof x.word==="string"&&encode(x.word)).map(x=>({word:normalize(x.word),code:encode(x.word)}));saveCustom([...getCustom(),...valid]);toast("Backup restored")}catch{toast("Invalid backup file")}e.target.value=""};
-renderReference();renderCustom();setEncodeMessage("HELLO");newChallenge();
+(function(){
+"use strict";
+document.addEventListener("DOMContentLoaded",function(){
+const M={"0":"-----","1":".----","2":"..---","3":"...--","4":"....-","5":".....","6":"-....","7":"--...","8":"---..","9":"----.","A":".-","B":"-...","C":"-.-.","D":"-..","E":".","F":"..-.","G":"--.","H":"....","I":"..","J":".---","K":"-.-","L":".-..","M":"--","N":"-.","O":"---","P":".--.","Q":"--.-","R":".-.","S":"...","T":"-","U":"..-","V":"...-","W":".--","X":"-..-","Y":"-.--","Z":"--..",".":".-.-.-",",":"--..--","?":"..--..","'":".----.","!":"-.-.--","/":"-..-.","(":"-.--.",")":"-.--.-","&":".-...",":":"---...",";":"-.-.-.","=":"-...-","+":".-.-.","-":"-....-","_":"..--.-","\"":".-..-.","$":"...-..-","@":".--.-."},S={"SOS":"... --- ...","CQ":"-.-. --.-","AR":".-.-.","SK":"...-.-","KN":"-.--."},R={},$=id=>document.getElementById(id);
+Object.keys(M).forEach(k=>R[M[k]]=k);
+const STORE="morse-code-studio-custom-v1",BUILT=["HELLO","MORSE","SIGNAL","LEARN","WORLD","RADIO","SOS","GOOD JOB","NICE WORK","STAY CURIOUS","PRACTICE"];
+let target="HELLO",challenge="SOS",taps=[],current="",dtaps=[],dcurrent="",audio=null;
+function norm(s){return String(s||"").trim().toUpperCase().replace(/\s+/g," ")}
+function enc(s){return Array.from(norm(s)).map(c=>c===" "?"/":M[c]||"").filter(Boolean).join(" ")}
+function dec(s){return String(s||"").trim().split(/\s*\/\s*|\s{3,}/).map(w=>w.trim().split(/\s+/).filter(Boolean).map(c=>R[c]||"�").join("")).join(" ").trim()}
+function notify(s){const e=$("toast");e.textContent=s;e.classList.add("show");clearTimeout(notify.timer);notify.timer=setTimeout(()=>e.classList.remove("show"),2200)}
+function items(){try{const x=JSON.parse(localStorage.getItem(STORE)||"[]");return Array.isArray(x)?x.filter(y=>y&&typeof y.word==="string"):[]}catch(e){return []}}
+function save(a){try{localStorage.setItem(STORE,JSON.stringify(a));drawCustom();notify("Saved on this device")}catch(e){notify("Browser storage is unavailable")}}
+function random(){const a=Array.from(new Set(BUILT.concat(items().map(x=>norm(x.word)).filter(x=>enc(x)))));return a[Math.floor(Math.random()*a.length)]||"HELLO"}
+function renderTaps(){const a=taps.concat(current).filter(Boolean);$("tapCode").textContent=a.join(" ")||"—";$("tapDecoded").textContent="Your decoded input: "+a.map(x=>R[x]|| (x==="/"?" ":"�")).join("")}
+function renderDTaps(){const a=dtaps.concat(dcurrent).filter(Boolean);$("decodeTapCode").textContent=a.join(" ")||"—";$("decodeTapText").textContent="Decoded text: "+dec(a.join(" "))}
+function bindPad(id,fn){const p=$(id);let down=false,long=false,timer;function start(e){e.preventDefault();if(down)return;down=true;long=false;p.classList.add("pressed");timer=setTimeout(()=>{if(down){long=true;fn("-")}},260)}function end(){if(!down)return;clearTimeout(timer);p.classList.remove("pressed");if(!long)fn(".");down=false}p.addEventListener("pointerdown",start);p.addEventListener("pointerup",end);p.addEventListener("pointercancel",end);p.addEventListener("pointerleave",end);p.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&!e.repeat){e.preventDefault();fn(".")}})}
+function play(code){let i=0;function next(){if(i>=code.length)return;const c=code[i++];if(c==="."||c==="-"){try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){audio=audio||new AC();audio.resume();const o=audio.createOscillator(),g=audio.createGain(),now=audio.currentTime,d=c==="."?.1:.3;o.frequency.value=650;g.gain.setValueAtTime(.001,now);g.gain.exponentialRampToValueAtTime(.13,now+.01);g.gain.setValueAtTime(.13,now+d);g.gain.exponentialRampToValueAtTime(.001,now+d+.02);o.connect(g);g.connect(audio.destination);o.start();o.stop(now+d+.03)}}catch(e){}setTimeout(next,c==="."?190:390)}else setTimeout(next,c==="/"?650:180)}next()}
+function flash(code){let i=0,e=$("flashOverlay");function next(){if(i>=code.length)return;const c=code[i++];if(c==="."||c==="-"){e.style.opacity="1";setTimeout(()=>{e.style.opacity="0";setTimeout(next,160)},c==="."?130:390)}else setTimeout(next,c==="/"?650:180)}next()}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab,.page").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.page).classList.add("active")}));
+$("encodeMode").addEventListener("change",()=>$("encodeCustomWrap").classList.toggle("hidden",$("encodeMode").value!=="custom"));
+function setTarget(v){target=norm(v);$("encodePrompt").textContent=target;taps=[];current="";renderTaps();$("encodeFeedback").className="feedback";$("encodeFeedback").textContent="Compose your answer, then check it—or reveal the Morse code.";$("encodeReveal").classList.add("hidden")}
+$("newEncode").addEventListener("click",()=>{if($("encodeMode").value==="custom"){const v=norm($("encodeCustom").value);if(!v||!enc(v)){notify("Enter supported Morse characters");return}setTarget(v)}else setTarget(random())});
+$("checkEncode").addEventListener("click",()=>{const ok=taps.concat(current).filter(Boolean).join(" ")===enc(target);$("encodeFeedback").className="feedback "+(ok?"good":"bad");$("encodeFeedback").textContent=ok?"✓ Correct! Your Morse code matches.":"Not quite. Check your dots, dashes, letter breaks, and word spaces."});
+$("revealEncode").addEventListener("click",()=>{$("morseOutput").textContent=enc(target);$("encodeReveal").classList.remove("hidden");$("encodeFeedback").textContent="Here is the correct Morse code."});
+$("copyMorse").addEventListener("click",()=>{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(enc(target)).then(()=>notify("Copied")).catch(()=>notify("Copy unavailable"));else notify("Copy unavailable")});
+$("playEncoded").addEventListener("click",()=>play(enc(target)));$("flashEncoded").addEventListener("click",()=>flash(enc(target)));
+bindPad("tapPad",s=>{current+=s;renderTaps()});
+$("finishLetter").addEventListener("click",()=>{if(current)taps.push(current);current="";renderTaps()});
+$("finishWord").addEventListener("click",()=>{if(current)taps.push(current);current="";if(taps[taps.length-1]!=="/")taps.push("/");renderTaps()});
+$("undoTap").addEventListener("click",()=>{if(current)current=current.slice(0,-1);else taps.pop();renderTaps()});
+$("resetTap").addEventListener("click",()=>{taps=[];current="";renderTaps()});
+function newChallenge(){challenge=random();$("challengeMorse").textContent=enc(challenge);$("answerInput").value="";$("answerFeedback").className="feedback";$("answerFeedback").textContent="Decode the signal and enter your answer above.";$("challengeHint").classList.add("hidden");dtaps=[];dcurrent="";renderDTaps()}
+$("newChallenge").addEventListener("click",newChallenge);
+$("showHint").addEventListener("click",()=>{$("challengeHint").textContent="First letter: "+challenge[0]+" · "+challenge.length+" characters";$("challengeHint").classList.remove("hidden")});
+$("playChallenge").addEventListener("click",()=>play(enc(challenge)));$("flashChallenge").addEventListener("click",()=>flash(enc(challenge)));
+$("checkAnswer").addEventListener("click",()=>{const ok=norm($("answerInput").value)===challenge;$("answerFeedback").className="feedback "+(ok?"good":"bad");$("answerFeedback").textContent=ok?"✓ Correct! Nicely decoded.":"Not quite—try again."});
+$("revealAnswer").addEventListener("click",()=>{$("answerInput").value=challenge;$("answerFeedback").textContent="Answer revealed: "+challenge});
+bindPad("decodePad",s=>{dcurrent+=s;renderDTaps()});
+$("decodeFinishLetter").addEventListener("click",()=>{if(dcurrent)dtaps.push(dcurrent);dcurrent="";renderDTaps()});
+$("decodeUndo").addEventListener("click",()=>{if(dcurrent)dcurrent=dcurrent.slice(0,-1);else dtaps.pop();renderDTaps()});
+$("decodeReset").addEventListener("click",()=>{dtaps=[];dcurrent="";renderDTaps()});
+$("referenceSearch").addEventListener("input",()=>{const q=$("referenceSearch").value.toLowerCase();document.querySelectorAll("#referenceGrid .code-card").forEach(c=>c.style.display=c.dataset.search.toLowerCase().includes(q)?"":"none")});
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function drawCustom(){$("customList").innerHTML=items().map((x,i)=>'<div class="custom-item"><div><strong>'+esc(x.word)+'</strong><code>'+enc(x.word)+'</code></div><div><button data-copy="'+i+'">Copy</button> <button data-edit="'+i+'">Edit</button> <button data-delete="'+i+'">×</button></div></div>').join("")||'<p class="hint">No custom signals saved yet.</p>'}
+$("addCustom").addEventListener("click",()=>{const word=norm($("customWord").value),code=enc(word);if(!word||!code){notify("Enter a supported word or signal");return}save(items().concat([{word:word,code:code}]));$("customWord").value=""});
+$("customList").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const a=items(),i=Number(b.dataset.copy||b.dataset.edit||b.dataset.delete);if(b.hasAttribute("data-copy")){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(a[i].code).then(()=>notify("Copied"));else notify("Copy unavailable")}if(b.hasAttribute("data-edit")){const v=prompt("Edit custom word:",a[i].word);if(v&&enc(v)){a[i]={word:norm(v),code:enc(v)};save(a)}}if(b.hasAttribute("data-delete")){a.splice(i,1);save(a)}});
+$("clearCustom").addEventListener("click",()=>{if(confirm("Clear all custom signals saved on this device?"))save([])});
+$("exportData").addEventListener("click",()=>{const blob=new Blob([JSON.stringify({format:"morse-code-studio-backup",version:1,items:items()},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="morse-code-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+$("importData").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{try{const d=JSON.parse(reader.result);if(!Array.isArray(d.items))throw Error();const restored=d.items.filter(x=>x&&typeof x.word==="string"&&enc(x.word)).map(x=>({word:norm(x.word),code:enc(x.word)}));save(items().concat(restored))}catch(err){notify("Invalid backup file")}e.target.value=""};reader.readAsText(f)});
+drawCustom();setTarget("HELLO");newChallenge();
+});
+})();
