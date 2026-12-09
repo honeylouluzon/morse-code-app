@@ -33,26 +33,27 @@
     <section id="encode" class="page active">
       <div class="section-heading"><div><p class="eyebrow">01 / SEND A MESSAGE</p><h2>Encoder</h2></div><span class="pill">TEXT → MORSE</span></div>
       <div class="panel">
-        <label for="plainText">Your message</label>
-        <textarea id="plainText" rows="3" placeholder="Type something to encode…">HELLO WORLD</textarea>
-        <div class="button-row"><button class="btn primary" id="encodeBtn">Encode message</button><button class="btn quiet" id="clearEncode">Clear</button></div>
-        <div class="result-block"><div class="result-label"><span>MORSE OUTPUT</span><button class="text-btn" id="copyMorse">Copy</button></div><div id="morseOutput" class="morse-output" aria-live="polite">···· · ·−·· ·−·· −−− / ·−− −−− ·−· ·−·· −··</div><div class="button-row compact"><button class="btn dark" id="playEncoded">▶ Play beeps</button><button class="btn dark" id="flashEncoded">✦ Flash signal</button></div></div>
+        <div class="control-line"><label for="encodeMode">Message source</label><select id="encodeMode"><option value="random">Random message (built-in + personal library)</option><option value="custom">My own message</option></select></div>
+        <div id="encodeCustomWrap" class="hidden"><label for="encodeCustom">Enter your message</label><textarea id="encodeCustom" rows="2" placeholder="Type a word or short message…"></textarea></div>
+        <div class="button-row"><button class="btn primary" id="newEncode">Get message</button></div>
+        <div class="challenge-card"><div class="result-label"><span>MESSAGE TO ENCODE</span><span class="live-dot">● YOUR TURN</span></div><div class="challenge-morse" id="encodePrompt">HELLO</div><p class="hint">Try to encode this message by tapping below. Short tap = dot; press and hold = dash.</p></div>
       </div>
       <div class="panel practice-panel">
-        <div class="panel-title"><div><p class="eyebrow">TAP TO COMPOSE</p><h3>Build your own signal</h3></div><span class="hint">Short = dot · Long = dash</span></div>
+        <div class="panel-title"><div><p class="eyebrow">YOUR MORSE ANSWER</p><h3>Tap to compose</h3></div><span class="hint">Short = dot · Long = dash</span></div>
         <div class="tap-pad" id="tapPad" role="button" tabindex="0" aria-label="Tap or press and hold to enter Morse code"><span class="tap-symbol">·</span><b>Tap for dot</b><small>Press and hold for dash</small></div>
         <div class="live-code" id="tapCode">Your dots and dashes will appear here</div>
         <div class="button-row"><button class="btn primary" id="finishLetter">Finish letter</button><button class="btn quiet" id="finishWord">Space</button><button class="btn quiet" id="undoTap">Undo</button><button class="btn quiet" id="resetTap">Reset</button></div>
-        <p class="decoded-live" id="tapDecoded">Decoded text: —</p>
+        <p class="decoded-live" id="tapDecoded">Your decoded input: —</p>
+        <div class="button-row"><button class="btn primary" id="checkEncode">Check my answer</button><button class="btn quiet" id="revealEncode">Reveal Morse answer</button></div>
+        <div id="encodeFeedback" class="feedback" aria-live="polite">Compose your answer, then check it—or reveal the Morse code.</div>
+        <div class="result-block hidden" id="encodeReveal"><div class="result-label"><span>CORRECT MORSE CODE</span><button class="text-btn" id="copyMorse">Copy</button></div><div id="morseOutput" class="morse-output"></div><div class="button-row compact"><button class="btn dark" id="playEncoded">▶ Play beeps</button><button class="btn dark" id="flashEncoded">✦ Flash signal</button></div></div>
       </div>
     </section>
 
     <section id="decode" class="page">
       <div class="section-heading"><div><p class="eyebrow">02 / TEST YOUR SKILLS</p><h2>Decoder challenge</h2></div><span class="pill">MORSE → TEXT</span></div>
       <div class="panel">
-        <div class="control-line"><label for="challengeMode">Challenge source</label><select id="challengeMode"><option value="random">Random message</option><option value="custom">My own message</option></select></div>
-        <div id="customChallengeWrap" class="hidden"><label for="customChallenge">Challenge message</label><input id="customChallenge" type="text" placeholder="Enter a word or short sentence"></div>
-        <div class="button-row"><button class="btn primary" id="newChallenge">Generate challenge</button><button class="btn quiet" id="showHint">Show hint</button></div>
+        <div class="button-row"><button class="btn primary" id="newChallenge">Generate random challenge</button><button class="btn quiet" id="showHint">Show hint</button></div>
         <div class="challenge-card"><div class="result-label"><span>INCOMING SIGNAL</span><span class="live-dot">● READY</span></div><div class="challenge-morse" id="challengeMorse">··· −−− ···</div><div class="button-row compact"><button class="btn dark" id="playChallenge">▶ Play beeps</button><button class="btn dark" id="flashChallenge">✦ Flash signal</button></div><p class="hint hidden" id="challengeHint"></p></div>
         <label for="answerInput">Your decoded answer</label><input id="answerInput" type="text" placeholder="What does the signal say?">
         <div class="button-row"><button class="btn primary" id="checkAnswer">Check answer</button><button class="btn quiet" id="revealAnswer">Reveal</button></div>
