@@ -34,15 +34,15 @@ Private repository Pages availability depends on your GitHub plan and organizati
 - `styles.css` — responsive visual design
 - `app.js` — Morse mapping, audio/flash, practice logic, and local library
 
-##Creation Story: From Learning Morse Code to Building an App with ChatGPT
+## Creation Story: From Learning Morse Code to Building an App with ChatGPT
 
-###1. The Beginning: Learning Morse Code with ChatGPT
+### 1. The Beginning: Learning Morse Code with ChatGPT
 
 This project was created entirely using a mobile phone through the ChatGPT mobile app.
 
 It all started when I decided to learn Morse code using ChatGPT. I created a dedicated Learning Project where I kept all our learning conversations and provided the following instructions to guide the lessons.
 
-**Original Learning Prompt**
+** Original Learning Prompt**
 ```
 Morse Code Learning Structure
 Session | New Characters | Coverage
@@ -57,8 +57,10 @@ Session | New Characters | Coverage
 8       | V–X            | Letters
 9       | Y–Z            | Letters
 10 onward | 3 at a time  | Numbers and symbols
+
 We'll use cumulative tests, meaning previously learned
 characters will always be included in subsequent tests.
+
 Updated Test Structure
 Every session will have:
 * New lesson – Introduce three new characters.
@@ -70,13 +72,14 @@ Every session will have:
   Morse code.
 * Communication tip – Introduce a common Morse code
   signal, abbreviation, or terminology.
+
 With a cumulative test covering past lessons,
 including word decoding.
 I'll also gradually increase the difficulty of the
 tests as your vocabulary grows. 📡
 ```
 
-###2. The Idea: Turning Learning into an Interactive App
+### 2. The Idea: Turning Learning into an Interactive App
 
 As I progressed through the lessons, I started thinking about creating an application that could help me test and practice what I had learned.
 
@@ -121,7 +124,7 @@ At the Information Page:
   and restore from backup.
 ```
 
-###3. Refinement: Adding More Features
+### 3. Refinement: Adding More Features
 
 After seeing the initial concept, I thought of a few additional features that would make the application more useful and enjoyable to practice with.
 
@@ -139,7 +142,7 @@ I provided ChatGPT with another prompt to incorporate these changes.
 - Decoding will just be based on random message.
 ```
 
-###4. The Result: From Prompts to a Working Application
+### 4. The Result: From Prompts to a Working Application
 
 And now, I’m happy to have achieved the features I originally envisioned with just a few instructions!
 
