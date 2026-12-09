@@ -40,9 +40,9 @@ Private repository Pages availability depends on your GitHub plan and organizati
 
 This project was created entirely using a mobile phone through the ChatGPT mobile app.
 
-It all started when I decided to learn Morse code using ChatGPT. I created a dedicated Learning Project where I kept all our learning conversations and provided the following instructions to guide the lessons.
+It all started when I decided to learn Morse code using ChatGPT. I created a dedicated Learning Project where I kept all our learning conversations and provided the instructions to guide the lessons.
 
-** Original Learning Prompt**
+**The finalized structure we agree to follow**
 ```
 Morse Code Learning Structure
 Session | New Characters | Coverage
