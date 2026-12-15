@@ -147,6 +147,28 @@
         <div class="button-row"><button class="btn quiet" id="decodeFinishLetter">Finish letter</button><button class="btn quiet" id="decodeUndo">Undo</button><button class="btn quiet" id="decodeReset">Reset</button></div>
         <p class="decoded-live" id="decodeTapText">Decoded text: —</p>
       </div>
+      <div class="panel making-story-panel">
+        <div class="panel-title">
+          <div><p class="eyebrow">BEHIND THE APP</p><h3>The Making Story</h3></div>
+          <span class="hint">A learning journey, built on mobile</span>
+        </div>
+        <div class="story-video">
+          <iframe
+            src="https://www.youtube-nocookie.com/embed/nypkgEOVADg"
+            title="Learning Morse Code to building a Practice App with ChatGPT using Mobile Phone only"
+            loading="lazy"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen></iframe>
+        </div>
+        <p class="hint story-caption">Learning Morse Code to building a Practice App with ChatGPT using Mobile Phone only</p>
+        <div class="button-row">
+          <button class="btn primary" id="toggleStory" type="button" aria-expanded="false" aria-controls="storyContent">Read the story</button>
+        </div>
+        <article id="storyContent" class="story-content hidden" aria-label="The Making Story">
+          <div id="storyMarkdown" class="markdown-preview"></div>
+        </article>
+      </div>
     </section>
 
     <footer><span>Built for curious minds.</span><span>73 · Best regards</span></footer>
