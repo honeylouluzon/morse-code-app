@@ -5,14 +5,12 @@ const M={"0":"-----","1":".----","2":"..---","3":"...--","4":"....-","5":"....."
 Object.keys(M).forEach(k=>R[M[k]]=k);
 const STORE="morse-code-studio-custom-v1",BUILT=["HELLO","MORSE","SIGNAL","LEARN","WORLD","RADIO","SOS","GOOD JOB","NICE WORK","STAY CURIOUS","PRACTICE"];
 const MORSE_SETTINGS = {
-  dotDuration: 150,       // milliseconds
-  dashDuration: 450,      // milliseconds
-  dotFlash: 150,          // milliseconds
-  dashFlash: 450,         // milliseconds
+  dotDuration: 200,       // milliseconds
+  dashDuration: 600,      // milliseconds
   elementGap: 60,         // gap between dots/dashes
-  letterGap: 180,         // gap between letters
-  wordGap: 650,           // gap between words
-  flashColor: "green",
+  letterGap: 200,         // gap between letters
+  wordGap: 800,           // gap between words
+  flashColor: "blue",
   frequency: 650,
   volume: 0.13
 
@@ -95,8 +93,8 @@ function flash(code) {
     const c = code[i++];
     if (c === "." || c === "-") {
       const duration = c === "."
-        ? MORSE_SETTINGS.dotFlash
-        : MORSE_SETTINGS.dashFlash;
+        ? MORSE_SETTINGS.dotDuration
+        : MORSE_SETTINGS.dashDuration;
       e.style.opacity = "1";
       setTimeout(() => {
         e.style.opacity = "0";
