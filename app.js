@@ -4,17 +4,21 @@ document.addEventListener("DOMContentLoaded",function(){
 const M={"0":"-----","1":".----","2":"..---","3":"...--","4":"....-","5":".....","6":"-....","7":"--...","8":"---..","9":"----.","A":".-","B":"-...","C":"-.-.","D":"-..","E":".","F":"..-.","G":"--.","H":"....","I":"..","J":".---","K":"-.-","L":".-..","M":"--","N":"-.","O":"---","P":".--.","Q":"--.-","R":".-.","S":"...","T":"-","U":"..-","V":"...-","W":".--","X":"-..-","Y":"-.--","Z":"--..",".":".-.-.-",",":"--..--","?":"..--..","'":".----.","!":"-.-.--","/":"-..-.","(":"-.--.",")":"-.--.-","&":".-...",":":"---...",";":"-.-.-.","=":"-...-","+":".-.-.","-":"-....-","_":"..--.-","\"":".-..-.","$":"...-..-","@":".--.-."},S={"SOS":"... --- ...","CQ":"-.-. --.-","AR":".-.-.","SK":"...-.-","KN":"-.--."},R={},$=id=>document.getElementById(id);
 Object.keys(M).forEach(k=>R[M[k]]=k);
 const STORE="morse-code-studio-custom-v1",BUILT=["HELLO","MORSE","SIGNAL","LEARN","WORLD","RADIO","SOS","GOOD JOB","NICE WORK","STAY CURIOUS","PRACTICE"];
+let audio;
 const MORSE_SETTINGS = {
-    dotDuration: .15,
-    dashDuration: .45,
-    dotFlash: 195,
-    dashFlash: 585,
-    dotGap: 190,
-    dashGap: 390,
-    letterGap: 180,
-    wordGap: 650,
-    flashColor: "green"
+  dotDuration: 150,       // milliseconds
+  dashDuration: 450,      // milliseconds
+  dotFlash: 150,          // milliseconds
+  dashFlash: 450,         // milliseconds
+  elementGap: 60,         // gap between dots/dashes
+  letterGap: 180,         // gap between letters
+  wordGap: 650,           // gap between words
+  flashColor: "green",
+  frequency: 650,
+  volume: 0.13
+
 };
+
 let target="HELLO",challenge="SOS",taps=[],current="",dtaps=[],dcurrent="",audio=null;
 function norm(s){return String(s||"").trim().toUpperCase().replace(/\s+/g," ")}
 function enc(s){return Array.from(norm(s)).map(c=>c===" "?"/":M[c]||"").filter(Boolean).join(" ")}
@@ -26,50 +30,92 @@ function random(){const a=Array.from(new Set(BUILT.concat(items().map(x=>norm(x.
 function renderTaps(){const a=taps.concat(current).filter(Boolean);$("tapCode").textContent=a.join(" ")||"—";$("tapDecoded").textContent="Your decoded input: "+a.map(x=>R[x]|| (x==="/"?" ":"�")).join("")}
 function renderDTaps(){const a=dtaps.concat(dcurrent).filter(Boolean);$("decodeTapCode").textContent=a.join(" ")||"—";$("decodeTapText").textContent="Decoded text: "+dec(a.join(" "))}
 function bindPad(id,fn){const p=$(id);let down=false,long=false,timer;function start(e){e.preventDefault();if(down)return;down=true;long=false;p.classList.add("pressed");timer=setTimeout(()=>{if(down){long=true;fn("-")}},260)}function end(){if(!down)return;clearTimeout(timer);p.classList.remove("pressed");if(!long)fn(".");down=false}p.addEventListener("pointerdown",start);p.addEventListener("pointerup",end);p.addEventListener("pointercancel",end);p.addEventListener("pointerleave",end);p.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&!e.repeat){e.preventDefault();fn(".")}})}
-function play(code){
-  let i=0;
-  function next(){
-    if(i>=code.length)return;
-    const c=code[i++];
-    if(c==="."||c==="-"){
-      try{
-        const AC=window.AudioContext||window.webkitAudioContext;
-        if(AC){
-          audio=audio||new AC();
+function play(code) {
+  let i = 0;
+  function next() {
+    if (i >= code.length) return;
+    const c = code[i++];
+    if (c === "." || c === "-") {
+      const duration = c === "."
+        ? MORSE_SETTINGS.dotDuration
+        : MORSE_SETTINGS.dashDuration;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) {
+          audio = audio || new AC();
           audio.resume();
-          const o=audio.createOscillator(),g=audio.createGain(),now=audio.currentTime,d=c==="."?dotDuration:dashDuration;
-          o.frequency.value=650;
-          g.gain.setValueAtTime(.001,now);
-          g.gain.exponentialRampToValueAtTime(.13,now+.01);
-          g.gain.setValueAtTime(.13,now+d);
-          g.gain.exponentialRampToValueAtTime(.001,now+d+.02);
+          const o = audio.createOscillator();
+          const g = audio.createGain();
+          const now = audio.currentTime;
+          const d = duration / 1000;
+          o.frequency.value = MORSE_SETTINGS.frequency;
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.exponentialRampToValueAtTime(
+            MORSE_SETTINGS.volume, now + 0.01
+          );
+          g.gain.setValueAtTime(
+            MORSE_SETTINGS.volume, now + d
+          );
+          g.gain.exponentialRampToValueAtTime(
+            0.001, now + d + 0.02
+          );
           o.connect(g);
           g.connect(audio.destination);
           o.start();
-          o.stop(now+d+.03)
+          o.stop(now + d + 0.03);
         }
-      }
-      catch(e){}setTimeout(next,c==="."?dotGap:dashGap)
+      } catch (e) {}
+
+      setTimeout(
+        next,
+        duration + MORSE_SETTINGS.elementGap
+      );
+    } else {
+      setTimeout(
+        next,
+        c === "/" 
+          ? MORSE_SETTINGS.wordGap
+          : MORSE_SETTINGS.letterGap
+      );
     }
-    else setTimeout(next,c==="/"?wordGap:letterGap)
   }
-  next()
+  next();
 }
-function flash(code){
-  let i=0,e=$("flashOverlay");
-  function next(){
-    if(i>=code.length)return;
-    const c=code[i++];
-    if(c==="."||c==="-"){
-      e.style.opacity="1";
-      setTimeout(()=>{
-        e.style.opacity="0";
-        setTimeout(next,160)
-      },c==="."?dotFlash:dashFlash)
+
+function flash(code) {
+  let i = 0;
+  const e = document.getElementById("flashOverlay");
+  if (!e) return;
+  // Apply selected flash color
+  e.style.backgroundColor = MORSE_SETTINGS.flashColor;
+  function next() {
+    if (i >= code.length) {
+      e.style.opacity = "0";
+      return;
     }
-    else setTimeout(next,c==="/"?wordGap:letterGap)
+    const c = code[i++];
+    if (c === "." || c === "-") {
+      const duration = c === "."
+        ? MORSE_SETTINGS.dotFlash
+        : MORSE_SETTINGS.dashFlash;
+      e.style.opacity = "1";
+      setTimeout(() => {
+        e.style.opacity = "0";
+        setTimeout(
+          next,
+          MORSE_SETTINGS.elementGap
+        );
+      }, duration);
+    } else {
+      setTimeout(
+        next,
+        c === "/"
+          ? MORSE_SETTINGS.wordGap
+          : MORSE_SETTINGS.letterGap
+      );
+    }
   }
-  next()
+  next();
 }
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab,.page").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.page).classList.add("active")}));
 $("encodeMode").addEventListener("change",()=>$("encodeCustomWrap").classList.toggle("hidden",$("encodeMode").value!=="custom"));
