@@ -8,7 +8,7 @@ const MORSE_SETTINGS = {
   dotDuration: 200,       // milliseconds
   dashDuration: 600,      // milliseconds
   elementGap: 60,         // gap between dots/dashes
-  letterGap: 200,         // gap between letters
+  letterGap: 400,         // gap between letters
   wordGap: 800,           // gap between words
   flashColor: "blue",
   frequency: 650,
