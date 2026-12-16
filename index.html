@@ -64,6 +64,20 @@
     <section id="reference" class="page">
       <div class="section-heading"><div><p class="eyebrow">03 / LOOK IT UP</p><h2>Morse reference</h2></div><span class="pill">QUICK GUIDE</span></div>
       <div class="panel">
+        <div class="reference-playback">
+          <div class="reference-playback-heading">
+            <div>
+              <p class="eyebrow">INTERACTIVE REFERENCE</p>
+              <h3>Play Morse code</h3>
+            </div>
+            <span class="hint">Tap any card to play</span>
+          </div>
+          <div class="reference-mode" role="group" aria-label="Reference playback mode">
+            <button class="reference-mode-btn active" type="button" data-reference-mode="beep" aria-pressed="true"><span aria-hidden="true">♫</span> Beep</button>
+            <button class="reference-mode-btn" type="button" data-reference-mode="flash" aria-pressed="false"><span aria-hidden="true">✦</span> Flash</button>
+          </div>
+          <p class="hint reference-playback-hint">Tap a playing card again to stop it. Selecting another card automatically stops the current signal.</p>
+        </div>
         <div class="search-wrap"><input id="referenceSearch" type="search" placeholder="Search letter, number, or symbol…"></div>
         <div id="referenceGrid" class="reference-grid">
           <div class="code-card" data-search="0 ----- Number"><strong>0</strong><span>-----</span><small>Number</small></div>
